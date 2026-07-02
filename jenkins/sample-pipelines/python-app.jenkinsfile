@@ -1,0 +1,62 @@
+// ═══════════════════════════════════════════════════════
+// Sample Jenkins Pipeline — Python Application
+// ═══════════════════════════════════════════════════════
+
+pipeline {
+    agent {
+        docker {
+            image 'python:3.12-slim'
+        }
+    }
+
+    environment {
+        PYTHONDONTWRITEBYTECODE = '1'
+        PYTHONUNBUFFERED = '1'
+    }
+
+    stages {
+        stage('Install Dependencies') {
+            steps {
+                sh 'pip install -r requirements.txt'
+                sh 'pip install ruff pytest'
+            }
+        }
+
+        stage('Lint') {
+            steps {
+                sh 'ruff check .'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'python -m pytest tests/ -v --tb=short'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh "docker build -t python-app:${env.BUILD_NUMBER} ."
+            }
+        }
+
+        stage('Deploy') {
+            when {
+                branch 'main'
+            }
+            steps {
+                echo 'Deploying Python application...'
+                // TODO: Add deployment steps
+            }
+        }
+    }
+
+    post {
+        success {
+            echo '✅ Build succeeded!'
+        }
+        failure {
+            echo '❌ Build failed!'
+        }
+    }
+}

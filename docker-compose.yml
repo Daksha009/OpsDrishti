@@ -1,0 +1,74 @@
+# ═══════════════════════════════════════════════════════
+# Docker Compose — OpsDrishti (Full Stack)
+# AI-Powered CI/CD Observability and Failure Diagnosis Platform
+# ═══════════════════════════════════════════════════════
+
+services:
+  # ─── Backend API ───────────────────────────────────
+  backend:
+    build: ./backend
+    container_name: opsdrishti-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - JENKINS_URL=http://jenkins:8080
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:80
+    volumes:
+      - backend-data:/app/data
+    depends_on:
+      - jenkins
+    networks:
+      - opsdrishti-network
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ─── Frontend UI ───────────────────────────────────
+  frontend:
+    build: ./frontend
+    container_name: opsdrishti-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - opsdrishti-network
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ─── Jenkins CI/CD ─────────────────────────────────
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: opsdrishti-jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins-data:/var/jenkins_home
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+    networks:
+      - opsdrishti-network
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  backend-data:
+  jenkins-data:
+
+networks:
+  opsdrishti-network:
+    driver: bridge

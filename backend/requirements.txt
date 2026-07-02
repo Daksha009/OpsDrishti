@@ -1,0 +1,29 @@
+# Core
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+gunicorn==23.0.0
+pydantic-settings==2.9.1
+
+# LangChain + Gemini
+langchain==0.3.25
+langchain-google-genai==2.1.4
+langchain-core>=0.3.58
+
+# Jenkins integration
+python-jenkins==1.8.2
+
+# Database
+sqlalchemy==2.0.41
+aiosqlite==0.21.0
+
+# HTTP
+httpx==0.28.1
+aiofiles==24.1.0
+
+# Utilities
+python-multipart==0.0.20
+sse-starlette==2.3.3
+
+# Testing
+pytest==8.4.1
+pytest-asyncio==1.0.0

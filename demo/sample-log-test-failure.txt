@@ -1,0 +1,54 @@
+Started by user admin
+Running as SYSTEM
+Building in workspace /var/jenkins_home/workspace/backend-api
+[backend-api] $ /bin/sh -xe /tmp/jenkins1234.sh
++ echo 'Starting build...'
+Starting build...
++ pip install -r requirements.txt
+Collecting fastapi==0.115.12
+  Downloading fastapi-0.115.12.tar.gz (290 kB)
+Collecting uvicorn==0.34.2
+  Downloading uvicorn-0.34.2.tar.gz (78 kB)
+Successfully installed fastapi-0.115.12 uvicorn-0.34.2
++ python -m pytest tests/ -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.4, pytest-8.4.1
+collected 15 items
+
+tests/test_health.py::test_health_check PASSED                           [  6%]
+tests/test_auth.py::test_login_valid PASSED                              [ 13%]
+tests/test_auth.py::test_login_invalid PASSED                            [ 20%]
+tests/test_users.py::test_create_user PASSED                             [ 26%]
+tests/test_users.py::test_get_user PASSED                                [ 33%]
+tests/test_users.py::test_update_user FAILED                             [ 40%]
+
+FAILURES =====================================================================
+_____________________________ test_update_user _______________________________
+
+    def test_update_user():
+        response = client.put("/api/users/1", json={"name": "Updated"})
+>       assert response.status_code == 200
+E       AssertionError: assert 422 == 200
+E        +  where 422 = <Response [422]>.status_code
+
+tests/test_users.py:45: AssertionError
+_____________________________ test_delete_user _______________________________
+
+    def test_delete_user():
+        response = client.delete("/api/users/999")
+>       assert response.status_code == 404
+E       AssertionError: assert 500 == 404
+E        +  where 500 = <Response [500]>.status_code
+E       
+E       Response body: {"detail": "Internal Server Error"}
+E       Traceback: sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) 
+E       FOREIGN KEY constraint failed
+
+tests/test_users.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_users.py::test_update_user - AssertionError: assert 422 == 200
+FAILED tests/test_users.py::test_delete_user - AssertionError: assert 500 == 404
+========================= 2 failed, 5 passed in 3.21s =========================
+Build step 'Execute shell' marked build as failure
+ERROR: Build failed with 2 test failures
+Finished: FAILURE

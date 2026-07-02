@@ -1,0 +1,56 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKER_IMAGE = 'frontend-app:latest'
+        OPSDRISHTI_API = 'http://opsdrishti-backend:8000/api'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        
+        stage('Install & Lint') {
+            steps {
+                sh 'npm ci'
+                sh 'npm run lint'
+            }
+        }
+        
+        stage('Test') {
+            steps {
+                sh 'npm run test'
+            }
+        }
+        
+        stage('Build Docker Image') {
+            steps {
+                sh "docker build -t ${DOCKER_IMAGE} ."
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline succeeded! Image ${DOCKER_IMAGE} is ready."
+        }
+        failure {
+            echo "Pipeline failed. Sending logs to OpsDrishti for root cause analysis..."
+            
+            // Extract the last 500 lines of the build log
+            // In a real Jenkins environment, you might use an API call or a plugin to get the full log
+            sh '''
+                curl -X POST "${OPSDRISHTI_API}/analyze/analyze-log" \\
+                -F "log_text=Jenkins Build Failed. Job: ${JOB_NAME}, Build: ${BUILD_NUMBER}." \\
+                -F "job_name=${JOB_NAME}" \\
+                -F "build_number=${BUILD_NUMBER}"
+            '''
+            
+            // NOTE: OpsDrishti backend can be configured to automatically send the
+            // resulting 7-point analysis to the developer via Slack or Email.
+        }
+    }
+}

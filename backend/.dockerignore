@@ -1,0 +1,16 @@
+# ─── Backend .dockerignore ────────────────────────────
+.env
+.env.*
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite3
+.git/
+.gitignore
+.vscode/
+.idea/
+tests/
+*.md

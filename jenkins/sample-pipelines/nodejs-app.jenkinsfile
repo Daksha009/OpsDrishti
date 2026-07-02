@@ -1,0 +1,54 @@
+// ═══════════════════════════════════════════════════════
+// Sample Jenkins Pipeline — Node.js Application
+// ═══════════════════════════════════════════════════════
+
+pipeline {
+    agent {
+        docker {
+            image 'node:20-alpine'
+        }
+    }
+
+    environment {
+        CI = 'true'
+        NODE_ENV = 'test'
+    }
+
+    stages {
+        stage('Install') {
+            steps {
+                sh 'npm ci'
+            }
+        }
+
+        stage('Lint') {
+            steps {
+                sh 'npm run lint'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'npm test'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'npm run build'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh "docker build -t myapp:${env.BUILD_NUMBER} ."
+            }
+        }
+    }
+
+    post {
+        always {
+            junit 'coverage/junit.xml'
+        }
+    }
+}
